@@ -1,22 +1,56 @@
 (() => {
+  'use strict';
   /* Case files: role packs (cases.js) + the everyday pack (heuristics.js). Role packs may reuse an everyday case by id. */
-  const R = window.UXD_ROLES || { ROLES: [], CASES: [] };
+  const R = window.UXD_ROLES;
   const byId = Object.fromEntries(CASES.map(c => [c.id, c]));
-  const PACKS = R.ROLES.map(r => ({ ...r, cases: R.CASES.filter(c => c.role === r.id).map(c => c.ref ? byId[c.id] : c) }))
-    .concat([{ id: 'everyday', name: 'Everyday apps', short: 'All', blurb: 'Ten consumer apps, one for each heuristic.', cases: CASES }]);
-  const pack = id => PACKS.find(p => p.id === id) || PACKS[0];
+  const PACKS = R.ROLES.map(r => ({
+    ...r,
+    cases: R.CASES.filter(c => c.role === r.id).map(c => (c.ref ? byId[c.id] : c)),
+  })).concat([
+    {
+      id: 'everyday',
+      name: 'Everyday apps',
+      short: 'All',
+      blurb: 'Ten consumer apps, one for each heuristic.',
+      cases: CASES,
+    },
+  ]);
+  const pack = id => PACKS.find(p => p.id === id);
   const game = document.getElementById('game');
-  let mode = 'pm', order = [], i = 0, score = 0, log = [], st = {};
-  if (!PACKS.some(p => p.id === mode)) mode = PACKS[0].id;
+  let mode = 'pm',
+    order = [],
+    i = 0,
+    score = 0,
+    log = [],
+    st = {};
 
-  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const scrollBehavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const replay = (el, cls) => {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }; // restart a CSS animation
+  const startRound = first => {
+    order = pack(mode).cases.slice();
+    i = 0;
+    score = 0;
+    log = [];
+    renderCase(first);
+  };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const ico = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-  const focusEl = el => { if (!el) return; el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+  const focusEl = el => {
+    if (!el) return;
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  };
 
   function start() {
-    const roles = PACKS.filter(p => p.id !== 'everyday'), ev = pack('everyday');
-    const card = p => `<button type="button" class="mode${p.id === 'everyday' ? ' mode-wide' : ''}" data-mode="${p.id}" aria-pressed="${p.id === mode}"><span class="role-ico" aria-hidden="true">${p.short}</span><b>${p.name}</b><span>${p.blurb}</span><span class="cnt">${p.cases.length} cases · about ${Math.round(p.cases.length * .8)} min</span></button>`;
+    const roles = PACKS.filter(p => p.id !== 'everyday'),
+      ev = pack('everyday');
+    const card = p =>
+      `<button type="button" class="mode${p.id === 'everyday' ? ' mode-wide' : ''}" data-mode="${p.id}" aria-pressed="${p.id === mode}"><span class="role-ico" aria-hidden="true">${p.short}</span><b>${p.name}</b><span>${p.blurb}</span><span class="cnt">${p.cases.length} cases · about ${Math.round(p.cases.length * 0.8)} min</span></button>`;
     game.innerHTML = `<div class="fade-in"><div class="play-bar"><span class="play-step">Step 1 of 3 · Choose your role</span></div><div class="play-body">
       <h3 class="part-h"><span class="pn">1</span>Choose your role<span class="tipw"><button type="button" class="qm" aria-expanded="false" aria-controls="ux-tip1"><span aria-hidden="true">?</span><span class="vh">What is a role?</span></button><span class="bubble" id="ux-tip1" role="note" hidden>Each role has its own case file: five fictional screens from tools that role uses. Everyday apps has ten consumer apps, one per heuristic.</span></span></h3>
       <p class="role-intro">Every role has its own case file: five fictional screens from tools that role uses every day, each breaking a different heuristic.</p>
@@ -34,11 +68,23 @@
       <div class="next-row go-row"><p class="small-note">Many real problems break more than one heuristic. Each case names a best fit and, where fair, a second defensible answer.</p>
         <button type="button" class="btn btn-primary" id="go">${ico('i-search')} <span id="go-l">Start: ${pack(mode).name}</span></button></div>
     </div></div>`;
-    game.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; game.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', String(x === b))); document.getElementById('go-l').textContent = `Start: ${pack(mode).name}`; const go = document.getElementById('go'); go.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'center' }); go.classList.remove('pulse'); void go.offsetWidth; go.classList.add('pulse'); }));
-    document.getElementById('go').addEventListener('click', () => { order = pack(mode).cases.slice(); i = 0; score = 0; log = []; renderCase(true); });
+    game.querySelectorAll('.mode').forEach(b =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode;
+        game.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        document.getElementById('go-l').textContent = `Start: ${pack(mode).name}`;
+        const go = document.getElementById('go');
+        go.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+        replay(go, 'pulse');
+      }),
+    );
+    document.getElementById('go').addEventListener('click', () => startRound(true));
   }
 
-  const sheet = () => `<details class="sheet"><summary>The ten heuristics (cheat sheet)</summary><ol>${H.slice(1).map(h => `<li><b>${h.n}.</b> ${h.d}</li>`).join('')}</ol></details>`;
+  const sheet = () =>
+    `<details class="sheet"><summary>The ten heuristics (cheat sheet)</summary><ol>${H.slice(1)
+      .map(h => `<li><b>${h.n}.</b> ${h.d}</li>`)
+      .join('')}</ol></details>`;
 
   function casebar() {
     return `<div class="casebar play-bar"><div class="meta"><span class="play-step">Step 2 of 3 · Case ${i + 1} of ${order.length}</span><ol class="dots" aria-hidden="true">${order.map((_, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"></li>`).join('')}</ol></div>
@@ -69,69 +115,121 @@
       </div></div></div>`;
     document.getElementById('quit').addEventListener('click', summary);
     const sw = document.getElementById('switch');
-    sw.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.to; order = pack(mode).cases.slice(); i = 0; score = 0; log = []; renderCase(false); }));
-    sw.addEventListener('keydown', e => { if (e.key === 'Escape') { sw.open = false; sw.querySelector('summary').focus(); } });
+    sw.querySelectorAll('[data-to]').forEach(b =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.to;
+        startRound(false);
+      }),
+    );
+    sw.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        sw.open = false;
+        sw.querySelector('summary').focus();
+      }
+    });
     game.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => inspect(b)));
-    if (!first) focusEl(document.getElementById('ctitle')); else focusEl(game);
+    if (!first) focusEl(document.getElementById('ctitle'));
+    else focusEl(game);
   }
 
   function inspect(btn) {
     if (st.found || btn.getAttribute('aria-disabled') === 'true') return;
-    const c = order[i], r = c.regions.find(x => x.id === btn.dataset.r), box = document.getElementById('s1msg');
+    const c = order[i],
+      r = c.regions.find(x => x.id === btn.dataset.r),
+      box = document.getElementById('s1msg');
     st.tries++;
     if (r.issue) {
-      st.found = true; st.spot = st.tries === 1 && !st.revealed ? 1 : 0;
+      st.found = true;
+      st.spot = st.tries === 1 && !st.revealed ? 1 : 0;
       markFound(btn);
-      const pts = st.spot ? '+1 point for finding it first time.' : st.revealed ? 'Shown for you, so no point this time.' : 'Found it. Points only count on the first try.';
+      const pts = st.spot
+        ? '+1 point for finding it first time.'
+        : st.revealed
+          ? 'Shown for you, so no point this time.'
+          : 'Found it. Points only count on the first try.';
       box.innerHTML = `<div class="msg yes fade-in">${ico('i-check')}<span><b>That's the problem.</b> ${pts}</span></div>`;
       if (st.spot) addScore(1);
       openStage2();
     } else {
-      btn.classList.add('fine'); btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('aria-label', `${r.label}: looks fine`);
+      btn.classList.add('fine');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('aria-label', `${r.label}: looks fine`);
       box.innerHTML = `<div class="msg no fade-in">${ico('i-x')}<span><b>${r.label} works.</b> ${r.why} Try another part.</span></div>
         ${st.tries >= 2 ? `<button type="button" class="link-btn" id="reveal">${ico('i-eye')} Show me the problem</button>` : ''}`;
       const rv = document.getElementById('reveal');
-      if (rv) rv.addEventListener('click', () => { st.revealed = true; inspect(game.querySelector(`.hot[data-r="${c.regions.find(x => x.issue).id}"]`)); });
+      if (rv)
+        rv.addEventListener('click', () => {
+          st.revealed = true;
+          inspect(game.querySelector(`.hot[data-r="${c.regions.find(x => x.issue).id}"]`));
+        });
     }
   }
 
   function markFound(btn) {
     const c = order[i];
-    document.getElementById('frame').classList.remove('inspecting'); game.querySelector('.mk-hint').hidden = true;
+    document.getElementById('frame').classList.remove('inspecting');
+    game.querySelector('.mk-hint').hidden = true;
     game.querySelectorAll('.hot').forEach(b => {
       b.setAttribute('aria-disabled', 'true');
       const r = c.regions.find(x => x.id === b.dataset.r);
-      if (r.issue && (b === btn || c.regions.filter(x => x.issue).length > 1)) { b.classList.add('found'); b.setAttribute('aria-label', `${r.label}: issue found`); }
+      if (r.issue && (b === btn || c.regions.filter(x => x.issue).length > 1)) {
+        b.classList.add('found');
+        b.setAttribute('aria-label', `${r.label}: issue found`);
+      }
     });
   }
 
   function openStage2() {
-    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
-    s1.classList.replace('active', 'done'); s2.classList.replace('locked', 'active');
+    const s1 = document.getElementById('s1'),
+      s2 = document.getElementById('s2');
+    s1.classList.replace('active', 'done');
+    s2.classList.replace('locked', 'active');
     s2.querySelector('p').textContent = 'Which usability heuristic does this break most clearly?';
-    document.getElementById('s2body').innerHTML = `<ul class="heurs" role="list">${H.slice(1).map((h, k) => `<li><button type="button" class="h" data-h="${k + 1}"><span class="num">${String(k + 1).padStart(2, '0')}</span><b>${h.n}</b><span class="d">${h.d}</span></button></li>`).join('')}</ul><div id="fb"></div>`;
+    document.getElementById('s2body').innerHTML = `<ul class="heurs" role="list">${H.slice(1)
+      .map(
+        (h, k) =>
+          `<li><button type="button" class="h" data-h="${k + 1}"><span class="num">${String(k + 1).padStart(2, '0')}</span><b>${h.n}</b><span class="d">${h.d}</span></button></li>`,
+      )
+      .join('')}</ul><div id="fb"></div>`;
     s2.querySelectorAll('.h').forEach(b => b.addEventListener('click', () => answer(+b.dataset.h)));
     focusEl(s2.querySelector('h3'));
   }
 
   function answer(h) {
     if (st.h) return;
-    const c = order[i]; st.h = h;
-    const best = h === c.best, also = c.also.includes(h);
+    const c = order[i];
+    st.h = h;
+    const best = h === c.best,
+      also = c.also.includes(h);
     st.hp = best ? 2 : also ? 1 : 0;
     if (st.hp) addScore(st.hp);
     document.querySelector('.heurs').classList.add('answered');
     document.querySelectorAll('.h').forEach(b => {
-      const k = +b.dataset.h; b.disabled = true;
+      const k = +b.dataset.h;
+      b.disabled = true;
       let tag = '';
-      if (k === c.best) { b.classList.add('best'); tag = k === h ? 'Best fit · your answer' : 'Best fit'; }
-      else if (c.also.includes(k)) { b.classList.add('also'); tag = k === h ? 'Also defensible · your answer' : 'Also defensible'; }
-      else if (k === h) { b.classList.add('picked'); tag = 'Your answer'; }
+      if (k === c.best) {
+        b.classList.add('best');
+        tag = k === h ? 'Best fit · your answer' : 'Best fit';
+      } else if (c.also.includes(k)) {
+        b.classList.add('also');
+        tag = k === h ? 'Also defensible · your answer' : 'Also defensible';
+      } else if (k === h) {
+        b.classList.add('picked');
+        tag = 'Your answer';
+      }
       if (tag) b.insertAdjacentHTML('beforeend', `<span class="tagline">${tag}</span>`);
     });
     const verdict = best ? 'Spot on.' : also ? 'Defensible, not the best fit.' : 'Not quite.';
-    const note = best ? '' : also ? `<p class="alt">${c.alsoWhy[h]}</p>` : `<p class="alt"><b>Why not “${H[h].n}”?</b> ${c.wrongs[h] || `It is a useful lens, but here it doesn't explain the core problem as directly as “${H[c.best].n}”.`}</p>`;
-    const others = c.also.filter(k => k !== h).map(k => `<p class="alt">${c.alsoWhy[k]}</p>`).join('');
+    const note = best
+      ? ''
+      : also
+        ? `<p class="alt">${c.alsoWhy[h]}</p>`
+        : `<p class="alt"><b>Why not “${H[h].n}”?</b> ${c.wrongs[h] || `It is a useful lens, but here it doesn't explain the core problem as directly as “${H[c.best].n}”.`}</p>`;
+    const others = c.also
+      .filter(k => k !== h)
+      .map(k => `<p class="alt">${c.alsoWhy[k]}</p>`)
+      .join('');
     const last = i === order.length - 1;
     log.push({ c, spot: st.spot, revealed: st.revealed, h, hp: st.hp });
     document.getElementById('fb').innerHTML = `<div class="fb fade-in" id="fbbox">
@@ -144,49 +242,80 @@
       <div><h4>How you'd confirm it</h4><p>${c.test}</p></div>
       <div class="next-row"><button type="button" class="btn btn-primary" id="next">${last ? 'See my case report' : 'Next case'} ${ico('i-arrow')}</button></div>
     </div>`;
-    document.getElementById('next').addEventListener('click', () => { if (last) summary(); else { i++; renderCase(false); } });
+    document.getElementById('next').addEventListener('click', () => {
+      if (last) summary();
+      else {
+        i++;
+        renderCase(false);
+      }
+    });
     if (hasFix(c)) {
       const ba = document.getElementById('ba');
-      ba.hidden = false; ba.classList.add('new');
+      ba.hidden = false;
+      ba.classList.add('new');
       ba.innerHTML = `<div class="ba-seg" role="group" aria-label="Compare the screen"><button type="button" data-v="before" aria-pressed="true">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><span class="ba-note" aria-live="polite">Compare the problem with a redesign.</span>`;
       ba.querySelectorAll('button').forEach(b => b.addEventListener('click', () => view(b.dataset.v)));
-      document.getElementById('seefix').addEventListener('click', () => { view('after'); ba.querySelector('[data-v="after"]').focus({ preventScroll: true }); ba.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+      document.getElementById('seefix').addEventListener('click', () => {
+        view('after');
+        ba.querySelector('[data-v="after"]').focus({ preventScroll: true });
+        ba.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      });
     }
     focusEl(document.getElementById('verdict'));
   }
 
-  const FIX = window.UXD_FIXES || {};
+  const FIX = window.UXD_FIXES;
   const hasFix = c => !!FIX[c.id];
   function view(v) {
-    const c = order[i], fx = FIX[c.id], after = v === 'after';
+    const c = order[i],
+      fx = FIX[c.id],
+      after = v === 'after';
     document.querySelectorAll('#ba button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
     document.getElementById('ba').classList.remove('new');
-    document.querySelector('#ba .ba-note').textContent = after ? 'Redesigned version. The changed parts are marked Fixed.' : 'The original screen with the problem.';
-    const frame = document.getElementById('frame'); frame.classList.toggle('after', after);
+    document.querySelector('#ba .ba-note').textContent = after
+      ? 'Redesigned version. The changed parts are marked Fixed.'
+      : 'The original screen with the problem.';
+    const frame = document.getElementById('frame');
+    frame.classList.toggle('after', after);
     frame.querySelector('.frame-tag').textContent = after ? 'Redesign' : 'Fictional';
     game.querySelectorAll('.hot').forEach(b => {
       const r = c.regions.find(x => x.id === b.dataset.r);
       if (!fx[r.id]) return;
       b.innerHTML = after ? fx[r.id] : r.html;
-      b.classList.toggle('fixed', after); b.classList.toggle('found', !after);
+      b.classList.toggle('fixed', after);
+      b.classList.toggle('found', !after);
       b.setAttribute('aria-label', `${r.label}: ${after ? 'redesigned' : 'issue found'}`);
-      b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+      replay(b, 'swap');
     });
   }
 
   function addScore(n) {
-    score += n; const p = document.getElementById('score');
-    p.innerHTML = `Score ${score}<span class="vh"> points</span>`; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+    score += n;
+    const p = document.getElementById('score');
+    p.innerHTML = `Score ${score}<span class="vh"> points</span>`;
+    replay(p, 'bump');
   }
 
   function summary() {
-    const played = log.length, max = played * 3;
+    const played = log.length,
+      max = played * 3;
     const pct = max ? score / max : 0;
-    const rank = !played ? 'No cases closed yet' : pct >= .85 ? 'Senior detective' : pct >= .6 ? 'Sharp-eyed investigator' : pct >= .35 ? 'Detective in training' : 'Fresh on the case';
+    const rank = !played
+      ? 'No cases closed yet'
+      : pct >= 0.85
+        ? 'Senior detective'
+        : pct >= 0.6
+          ? 'Sharp-eyed investigator'
+          : pct >= 0.35
+            ? 'Detective in training'
+            : 'Fresh on the case';
     const missed = log.filter(l => l.hp < 2);
+    const bestFits = played - missed.length,
+      firstTry = log.filter(l => l.spot).length;
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
     game.innerHTML = `<div class="fade-in"><div class="play-bar"><span class="play-step">Step 3 of 3 · Case report</span></div><div class="play-body">
       <div class="sum-top"><div><p class="eyebrow">Case report · ${pack(mode).name}</p><h2 id="stitle" style="font-size:clamp(1.8rem,3.4vw,2.6rem)">${rank}</h2>
-        <p class="rank" style="font-weight:500;color:var(--color-text-muted)">${played ? `${played} case${played > 1 ? 's' : ''} closed · ${log.filter(l => l.hp === 2).length} best-fit heuristic${log.filter(l => l.hp === 2).length === 1 ? '' : 's'} · ${log.filter(l => l.spot).length} problem${log.filter(l => l.spot).length === 1 ? '' : 's'} found first time` : 'Start a round to build your report.'}</p></div>
+        <p class="rank" style="font-weight:500;color:var(--color-text-muted)">${played ? `${plural(played, 'case')} closed · ${plural(bestFits, 'best-fit heuristic')} · ${plural(firstTry, 'problem')} found first time` : 'Start a round to build your report.'}</p></div>
         <div class="big-score" aria-label="Score ${score} of ${max}">${score}<small> / ${max}</small></div></div>
       <div class="sum-grid">
         <div><h3>Your cases</h3>${played ? `<ol class="log">${log.map(l => `<li><b>${l.c.title}</b><span class="r">+${l.spot + l.hp}</span><span class="s">Problem: ${l.spot ? 'found first time' : l.revealed ? 'shown' : 'found after a retry'} · Heuristic: ${l.hp === 2 ? 'best fit' : l.hp === 1 ? 'defensible' : `missed (best fit: ${H[l.c.best].n})`}</span></li>`).join('')}</ol>` : '<p>No cases yet.</p>'}
@@ -197,21 +326,17 @@
           ${sheet()}
         </div>
       </div></div></div>`;
-    document.getElementById('again').addEventListener('click', () => { order = pack(mode).cases.slice(); i = 0; score = 0; log = []; renderCase(true); });
-    document.getElementById('full').addEventListener('click', () => { start(); focusEl(game); });
+    document.getElementById('again').addEventListener('click', () => startRound(true));
+    document.getElementById('full').addEventListener('click', () => {
+      start();
+      focusEl(game);
+    });
     focusEl(document.getElementById('stitle'));
   }
 
-  document.addEventListener('click', e => { const sw = document.getElementById('switch'); if (sw && sw.open && !sw.contains(e.target)) sw.open = false; });
+  document.addEventListener('click', e => {
+    const sw = document.getElementById('switch');
+    if (sw && sw.open && !sw.contains(e.target)) sw.open = false;
+  });
   start();
-
-  /* Back to top: appears after one screen of scrolling; the ring shows how far down the page you are. */
-  const top = document.getElementById('toTop'), ring = top.querySelector('.ring');
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - innerHeight, y = scrollY;
-    top.hidden = y < Math.min(600, innerHeight * .8);
-    ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(100, y / max * 100) : 0));
-  };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  top.addEventListener('click', () => { scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); document.querySelector('.brand').focus({ preventScroll: true }); });
 })();

@@ -1,128 +1,234 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="only light">
-<title>UX Detective, a usability learning game | Ellie Piroozi</title>
-<meta name="description" content="A short learning game: spot the usability problem in a fictional interface and name the Nielsen heuristic it breaks.">
-<link rel="canonical" href="https://elpiro.design/lab/ux-detective/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="UX Detective, a usability learning game | Ellie Piroozi">
-<meta property="og:description" content="Spot the usability problem in a fictional interface and name the heuristic it breaks.">
-<meta property="og:url" content="https://elpiro.design/lab/ux-detective/">
-<meta property="og:image" content="https://elpiro.design/assets/og/ux-detective.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="UX Detective, a usability learning game | Ellie Piroozi">
-<meta property="og:site_name" content="Ellie Piroozi">
-<meta name="twitter:image" content="https://elpiro.design/assets/og/ux-detective.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
-<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/shared.css">
-</head>
-<body>
-<a class="skip" href="#game">Skip to the game</a>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-</svg>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <title>UX Detective, a usability learning game | Ellie Piroozi</title>
+    <meta
+      name="description"
+      content="A short learning game: spot the usability problem in a fictional interface and name the Nielsen heuristic it breaks."
+    />
+    <link rel="canonical" href="https://elpiro.design/lab/ux-detective/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UX Detective, a usability learning game | Ellie Piroozi" />
+    <meta
+      property="og:description"
+      content="Spot the usability problem in a fictional interface and name the heuristic it breaks."
+    />
+    <meta property="og:url" content="https://elpiro.design/lab/ux-detective/" />
+    <meta property="og:image" content="https://elpiro.design/assets/og/ux-detective.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UX Detective, a usability learning game | Ellie Piroozi" />
+    <meta property="og:site_name" content="Ellie Piroozi" />
+    <meta name="twitter:image" content="https://elpiro.design/assets/og/ux-detective.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/shared.css" />
+  </head>
+  <body>
+    <a class="skip" href="#game">Skip to the game</a>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
 
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="https://elpiro.design/">Ellie Piroozi</a>
-    <nav class="nav" aria-label="Main">
-      <a href="https://elpiro.design/#work" class="keep">Work</a>
-      <a href="https://elpiro.design/#lab" aria-current="page">Apps &amp; Lab</a>
-      <a href="https://elpiro.design/about/" class="keep">About</a>
-      <a href="https://elpiro.design/contact/" class="pill">Contact</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="app-hero">
-    <div class="wrap app-hero-grid">
-      <div>
-        <p class="eyebrow">ELPiro Lab · App 02</p>
-        <h1 style="view-transition-name:title-ux-detective"><span class="sym" aria-hidden="true" style="view-transition-name:mark-ux-detective">Ux</span>UX Detective</h1>
-        <p class="lead">A short learning game by role. Pick yours, inspect fictional screens from tools you know, find what trips people up and name the usability heuristic it breaks.</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#play">Start playing<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn" href="#teams">For teams and enterprises</a>
-        </div>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="https://elpiro.design/">Ellie Piroozi</a>
+        <nav class="nav" aria-label="Main">
+          <a href="https://elpiro.design/#work" class="keep">Work</a>
+          <a href="https://elpiro.design/#lab" aria-current="page">Apps &amp; Lab</a>
+          <a href="https://elpiro.design/about/" class="keep">About</a>
+          <a href="https://elpiro.design/contact/" class="pill">Contact</a>
+        </nav>
       </div>
-      <nav class="page-map" aria-label="On this page">
-        <p class="pm-h">On this page</p>
-        <ol>
-          <li><a href="#play"><span>01</span><b>Play</b><small>Choose a role, then solve five cases</small></a></li>
-          <li><a href="#how-it-works"><span>02</span><b>How it works</b><small>Heuristics, scoring and limits</small></a></li>
-          <li><a href="#teams"><span>03</span><b>For teams</b><small>Use it in your organisation</small></a></li>
-        </ol>
-        <p class="pm-note">Fictional interfaces, no AI calls: every product, screen and quote is made up for practice. Nothing is sent or saved. Heuristics help you spot likely problems; only research with real users confirms them.</p>
-      </nav>
-    </div>
-  </section>
+    </header>
 
-  <section class="chapter play" id="play" aria-labelledby="play-h">
-    <div class="wrap">
-      <header class="ch-head"><span class="ch-n">01</span><div><h2 id="play-h">Play</h2><p>Choose your role, then find the problem and name the heuristic in each case.</p></div></header>
-      <div class="play-frame" id="game" aria-live="polite" tabindex="-1"></div>
-    </div>
-  </section>
-
-  <section class="chapter how" id="how-it-works" aria-labelledby="how">
-    <div class="wrap">
-      <header class="ch-head"><span class="ch-n">02</span><div><h2 id="how">How it works</h2><p>The heuristics behind the cases, how scoring works, and the limits.</p></div></header>
-      <div class="how-grid">
-        <div><h3>Nielsen's ten heuristics</h3><p>The cases use Jakob Nielsen's ten usability heuristics, a widely taught checklist for expert reviews. The short descriptions here are written in plain language; read the <a href="https://www.nngroup.com/articles/ten-usability-heuristics/" rel="noopener">original article on nngroup.com</a> for the full version.</p></div>
-        <div><h3>Scoring</h3><ul><li>Find the problem on the first try: 1 point.</li><li>Best-fit heuristic: 2 points. A second answer that is also defensible: 1 point.</li><li>Every answer, right or wrong, comes with an explanation, a fix idea and a way to test it.</li></ul></div>
-        <div><h3>Limitations</h3><ul><li>Real problems often break more than one heuristic. Each case names a best fit and, where fair, a second defensible one.</li><li>A heuristic review is an expert's informed guess. It does not replace usability testing with real users.</li><li>Your score lives only on this page; reloading starts over.</li></ul></div>
-      </div>
-    </div>
-  </section>
-  <section class="chapter teams for-teams-wrap" id="teams" aria-labelledby="teams-h">
-    <div class="wrap">
-      <header class="ch-head"><span class="ch-n">03</span><div><h2 id="teams-h">For teams and enterprises</h2><p>Bring UX Detective, or an app like it, to your organisation.</p></div></header>
-      <aside class="for-teams">
-        <div>
-          <h3 id="ft-uxd">UX Detective for your teams</h3>
-          <p>Turn usability basics into a short, playful training for product, design and engineering teams.</p>
-          <ul><li>Cases built around your kind of product and your roles.</li><li>A ready format for onboarding or a team workshop.</li><li>Clear explanations, fix ideas and ways to test, so learning sticks.</li></ul>
+    <main>
+      <section class="app-hero">
+        <div class="wrap app-hero-grid">
+          <div>
+            <p class="eyebrow">ELPiro Lab · App 02</p>
+            <h1 style="view-transition-name: title-ux-detective">
+              <span class="sym" aria-hidden="true" style="view-transition-name: mark-ux-detective">Ux</span>UX Detective
+            </h1>
+            <p class="lead">
+              A short learning game by role. Pick yours, inspect fictional screens from tools you know, find what trips
+              people up and name the usability heuristic it breaks.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#play"
+                >Start playing<svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
+              ></a>
+              <a class="btn" href="#teams">For teams and enterprises</a>
+            </div>
+          </div>
+          <nav class="page-map" aria-label="On this page">
+            <p class="pm-h">On this page</p>
+            <ol>
+              <li>
+                <a href="#play"><span>01</span><b>Play</b><small>Choose a role, then solve five cases</small></a>
+              </li>
+              <li>
+                <a href="#how-it-works"
+                  ><span>02</span><b>How it works</b><small>Heuristics, scoring and limits</small></a
+                >
+              </li>
+              <li>
+                <a href="#teams"><span>03</span><b>For teams</b><small>Use it in your organisation</small></a>
+              </li>
+            </ol>
+            <p class="pm-note">
+              Fictional interfaces, no AI calls: every product, screen and quote is made up for practice. Nothing is
+              sent or saved. Heuristics help you spot likely problems; only research with real users confirms them.
+            </p>
+          </nav>
         </div>
-        <div>
-        <div class="ft-actions">
-          <a class="btn btn-primary" href="https://cal.com/ellie-p-tngyf8/20min" target="_blank" rel="noopener">Book a 20-minute call <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-          <a class="btn" href="https://elpiro.design/contact/">Get in touch</a>
+      </section>
+
+      <section class="chapter play" id="play" aria-labelledby="play-h">
+        <div class="wrap">
+          <header class="ch-head">
+            <span class="ch-n">01</span>
+            <div>
+              <h2 id="play-h">Play</h2>
+              <p>Choose your role, then find the problem and name the heuristic in each case.</p>
+            </div>
+          </header>
+          <div class="play-frame" id="game" aria-live="polite" tabindex="-1"></div>
         </div>
-        <p class="ft-note">Or ask about a new app built around your own workflow.</p>
+      </section>
+
+      <section class="chapter how" id="how-it-works" aria-labelledby="how">
+        <div class="wrap">
+          <header class="ch-head">
+            <span class="ch-n">02</span>
+            <div>
+              <h2 id="how">How it works</h2>
+              <p>The heuristics behind the cases, how scoring works, and the limits.</p>
+            </div>
+          </header>
+          <div class="how-grid">
+            <div>
+              <h3>Nielsen's ten heuristics</h3>
+              <p>
+                The cases use Jakob Nielsen's ten usability heuristics, a widely taught checklist for expert reviews.
+                The short descriptions here are written in plain language; read the
+                <a href="https://www.nngroup.com/articles/ten-usability-heuristics/" rel="noopener"
+                  >original article on nngroup.com</a
+                >
+                for the full version.
+              </p>
+            </div>
+            <div>
+              <h3>Scoring</h3>
+              <ul>
+                <li>Find the problem on the first try: 1 point.</li>
+                <li>Best-fit heuristic: 2 points. A second answer that is also defensible: 1 point.</li>
+                <li>Every answer, right or wrong, comes with an explanation, a fix idea and a way to test it.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Limitations</h3>
+              <ul>
+                <li>
+                  Real problems often break more than one heuristic. Each case names a best fit and, where fair, a
+                  second defensible one.
+                </li>
+                <li>
+                  A heuristic review is an expert's informed guess. It does not replace usability testing with real
+                  users.
+                </li>
+                <li>Your score lives only on this page; reloading starts over.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter teams for-teams-wrap" id="teams" aria-labelledby="teams-h">
+        <div class="wrap">
+          <header class="ch-head">
+            <span class="ch-n">03</span>
+            <div>
+              <h2 id="teams-h">For teams and enterprises</h2>
+              <p>Bring UX Detective, or an app like it, to your organisation.</p>
+            </div>
+          </header>
+          <aside class="for-teams">
+            <div>
+              <h3 id="ft-uxd">UX Detective for your teams</h3>
+              <p>Turn usability basics into a short, playful training for product, design and engineering teams.</p>
+              <ul>
+                <li>Cases built around your kind of product and your roles.</li>
+                <li>A ready format for onboarding or a team workshop.</li>
+                <li>Clear explanations, fix ideas and ways to test, so learning sticks.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="ft-actions">
+                <a class="btn btn-primary" href="https://cal.com/ellie-p-tngyf8/20min" target="_blank" rel="noopener"
+                  >Book a 20-minute call <span aria-hidden="true">↗</span
+                  ><span class="sr-only"> (opens in a new tab)</span></a
+                >
+                <a class="btn" href="https://elpiro.design/contact/">Get in touch</a>
+              </div>
+              <p class="ft-note">Or ask about a new app built around your own workflow.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section class="lab-hire" aria-labelledby="hire-ux-detective">
+        <div class="lab-hire-in">
+          <p class="lab-hire-k">Why I built it</p>
+          <p>
+            Usability basics stick when you find the problem yourself. I designed UX Detective as a short game by role,
+            on fictional screens, so anyone can practise naming heuristics without seeing real company software.
+          </p>
+          <h2 id="hire-ux-detective">Hiring for a product or Scrum Master role?</h2>
+          <p class="lab-hire-btns">
+            <a class="btn btn-primary" href="https://elpiro.design/contact/">Contact me</a>
+            <a class="btn" href="https://elpiro.design/about/#at-a-glance">See my experience</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <button type="button" class="to-top" id="toTop" aria-label="Back to top" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ring-bg" cx="24" cy="24" r="21" />
+        <circle class="ring" cx="24" cy="24" r="21" pathLength="100" />
+        <path class="arr" d="M24 31V17M17 23l7-7 7 7" />
+      </svg>
+    </button>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© Ellie Piroozi · ELPiro Lab</span><a href="https://elpiro.design/#lab">← All apps</a>
       </div>
-      </aside>
-    </div>
-  </section>
-<section class="lab-hire" aria-labelledby="hire-ux-detective">
-  <div class="lab-hire-in">
-    <p class="lab-hire-k">Why I built it</p>
-    <p>Usability basics stick when you find the problem yourself. I designed UX Detective as a short game by role, on fictional screens, so anyone can practise naming heuristics without seeing real company software.</p>
-    <h2 id="hire-ux-detective">Hiring for a product or Scrum Master role?</h2>
-    <p class="lab-hire-btns"><a class="btn btn-primary" href="https://elpiro.design/contact/">Contact me</a> <a class="btn" href="https://elpiro.design/about/#at-a-glance">See my experience</a></p>
-  </div>
-</section>
-</main>
+    </footer>
 
-<button type="button" class="to-top" id="toTop" aria-label="Back to top" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring-bg" cx="24" cy="24" r="21"/><circle class="ring" cx="24" cy="24" r="21" pathLength="100"/><path class="arr" d="M24 31V17M17 23l7-7 7 7"/></svg></button>
-<footer class="site-footer"><div class="wrap"><span>© Ellie Piroozi · ELPiro Lab</span><a href="https://elpiro.design/#lab">← All apps</a></div></footer>
-
-<script src="js/heuristics.js"></script>
-<script src="js/cases.js"></script>
-<script src="js/redesigns.js"></script>
-<script src="js/app.js"></script>
-<script src="js/help-tips.js" defer></script>
-</body>
+    <script src="js/heuristics.js"></script>
+    <script src="js/ui-parts.js"></script>
+    <script src="js/cases.js"></script>
+    <script src="js/redesigns.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/help-tips.js"></script>
+    <script src="js/to-top.js"></script>
+  </body>
 </html>
