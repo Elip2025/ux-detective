@@ -1,0 +1,14 @@
+{
+  "name": "ux-detective",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A learning game: spot the usability problem in a fictional interface and name the heuristic it breaks.",
+  "homepage": "https://elpiro.design/lab/ux-detective/",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test tests/content.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
